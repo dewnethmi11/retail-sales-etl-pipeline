@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Retail Sales ETL project
+
+# Generated processed data
+data/processed/*
+!data/processed/.gitkeep
+
+# Additional environment configuration
+.env.*
+!.env.example
+
+# Raw source datasets
+data/raw/*
+!data/raw/.gitkeep
