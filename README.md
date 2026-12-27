@@ -65,3 +65,59 @@ The transformation module performs the following operations:
 - Negative quantities and unusual prices are classified rather than automatically removed.
 - Transaction categories are based on project-defined analytical rules.
 - Calculated line amounts should not automatically be interpreted as confirmed business revenue.
+
+## Data Quality Validation
+
+The pipeline implements fail-fast validation at multiple stages to prevent invalid data from entering the database.
+
+### Raw Data Validation
+
+- Non-empty dataset validation.
+- Required column validation.
+- Mandatory value validation.
+- Numeric data type validation.
+- Finite numeric value checks.
+- Whole-number quantity validation.
+- Invoice date validation.
+- Nullable customer ID validation.
+
+### Transformed Data Validation
+
+- Expected column validation.
+- Mandatory value validation.
+- Transformed data type validation.
+- Duplicate detection.
+- Allowed transaction category validation.
+- Line amount calculation validation.
+- Missing-value flag consistency checks.
+
+### Row Count Reconciliation
+
+The pipeline compares the expected and actual transformed record counts to detect unexpected record loss or addition.
+
+| Metric | Records |
+|---|---:|
+| Raw records | 541,909 |
+| Duplicate records removed | 5,268 |
+| Expected transformed records | 536,641 |
+| Actual transformed records | 536,641 |
+| Unexpected record loss | 0 |
+
+### Validation Testing
+
+Manual positive and negative tests cover:
+
+- Valid dataset processing.
+- Missing required columns.
+- Missing mandatory values.
+- Incorrect numeric data types.
+- Empty datasets.
+- Incorrect line amount calculations.
+- Invalid transaction categories.
+- Unexpected record loss.
+
+### Current Limitations
+
+- Row count reconciliation assumes that data type conversions do not introduce additional duplicate records.
+- Allowed category validation does not guarantee correct classification of every transaction.
+- Automated unit tests are planned for a later development stage.
