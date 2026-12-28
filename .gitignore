@@ -229,6 +229,7 @@ data/processed/*
 !data/processed/.gitkeep
 
 # Additional environment configuration
+.env
 .env.*
 !.env.example
 
