@@ -1,13 +1,19 @@
+
 import logging
 from pathlib import Path
 
 from src.extract import extract_data
 from src.transform import transform_data
+
 from src.validate import (
     validate_raw_data,
     validate_transformed_data,
     validate_row_counts
 )
+
+from src.database import get_engine, test_connection
+from src.load import load_data
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -17,6 +23,7 @@ RAW_DATA_PATH = (
 
 
 def main():
+
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(levelname)s | %(message)s"
@@ -36,17 +43,28 @@ def main():
     # Validate transformed data
     validate_transformed_data(cleaned_data)
 
-    # Reconcile row counts
-    validate_row_counts(raw_data, cleaned_data)
-
-    print(cleaned_data.head())
-
-    print("\nTransaction Summary:")
-    print(cleaned_data["transaction_type"].value_counts())
-
-    logging.info(
-    "Extraction, transformation and validation completed"
+    validate_row_counts(
+        raw_data,
+        cleaned_data
     )
+
+    # Load
+    engine = get_engine()
+
+    try:
+
+        test_connection(engine)
+
+        load_data(
+            engine,
+            cleaned_data
+        )
+
+    finally:
+
+        engine.dispose()
+
+    logging.info("ETL pipeline completed successfully")
 
 
 if __name__ == "__main__":

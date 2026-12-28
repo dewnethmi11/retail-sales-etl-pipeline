@@ -121,3 +121,79 @@ Manual positive and negative tests cover:
 - Row count reconciliation assumes that data type conversions do not introduce additional duplicate records.
 - Allowed category validation does not guarantee correct classification of every transaction.
 - Automated unit tests are planned for a later development stage.
+
+## Data Warehouse and Dimensional Modeling
+
+The pipeline loads validated retail transaction data into a PostgreSQL data warehouse using a star schema.
+
+### Warehouse Architecture
+
+The fact table has a grain of one cleaned transaction line.
+
+| Table | Purpose | Records |
+|---|---|---:|
+| `dim_product` | Product identifiers and standardized descriptions | 4,070 |
+| `dim_customer` | Customer identifiers, including an unknown customer record | 4,373 |
+| `dim_country` | Transaction countries | 38 |
+| `dim_date` | Continuous calendar dimension | 374 |
+| `fact_transactions` | Transaction measures, foreign keys and data quality flags | 536,641 |
+
+### Loading Strategy
+
+- Transactional full-refresh loading
+- Automatically generated surrogate keys
+- Dimension loading before fact loading
+- Foreign key mapping and referential integrity
+- Batch insertion using SQLAlchemy and Pandas
+- Database credentials managed through environment variables
+- Automatic transaction rollback on loading failures
+- Row count and monetary reconciliation before committing
+
+### Dimensional Modeling Decisions
+
+- Missing customer IDs are mapped to an unknown customer dimension record with key `0`.
+- Product descriptions are standardized using a frequency-based selection strategy that prioritizes sale transactions.
+- Country is modeled independently because customers may be associated with multiple countries.
+- The date dimension includes dates without transactions to support continuous time-based analysis.
+
+### Warehouse Verification
+
+| Validation | Result |
+|---|---|
+| Source records | 541,909 |
+| Exact duplicate records removed | 5,268 |
+| Loaded transaction records | 536,641 |
+| Total transaction line amount | £9,726,006.95 |
+| Unknown customer transactions | 135,037 |
+| Orphan fact records | 0 |
+| Rerun safety test | Passed |
+| Transactional rollback test | Passed |
+
+The rollback test intentionally interrupted loading after truncating the warehouse tables and inserting dimension records. Subsequent SQL queries confirmed that the previously committed row counts and monetary totals were preserved.
+
+### Database Configuration
+
+Create a PostgreSQL database named `retail_analytics`.
+
+Copy `.env.example` to `.env` and configure the database credentials.
+
+Initialize the warehouse schema:
+
+```bash
+psql -U postgres -h localhost -p 5432 -d retail_analytics -v ON_ERROR_STOP=1 -f sql/create_tables.sql
+```
+
+Execute the ETL pipeline:
+
+```bash
+python main.py
+```
+
+### Current Limitations
+
+- The pipeline uses full-refresh loading rather than incremental loading.
+- Surrogate keys may be regenerated during warehouse refreshes.
+- Standardized product descriptions may not represent every original transaction description.
+- Monetary totals represent transaction line amounts rather than verified business revenue.
+- Rerun and rollback tests verify aggregate consistency, not complete row-level equivalence.
+
