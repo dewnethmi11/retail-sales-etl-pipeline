@@ -94,7 +94,7 @@ def prepare_dimensions(df):
     dates["day_name"] = dates["full_date"].dt.day_name()
 
     dates["is_weekend"] = (
-        dates["full_date"].dt.dayofweek >= 5
+        dates["full_date"].dt.day_of_week >= 5
     )
 
     dates["full_date"] = dates["full_date"].dt.date
