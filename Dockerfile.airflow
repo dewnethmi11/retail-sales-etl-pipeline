@@ -1,0 +1,24 @@
+
+FROM apache/airflow:2.11.0-python3.11
+
+COPY --chown=airflow:root verify_warehouse.py /opt/retail/verify_warehouse.py
+
+USER root
+
+RUN python -m venv /opt/retail-venv
+
+COPY requirements.txt /tmp/retail-requirements.txt
+
+RUN /opt/retail-venv/bin/pip install \
+    --no-cache-dir \
+    --timeout 120 \
+    --retries 10 \
+    -r /tmp/retail-requirements.txt
+
+WORKDIR /opt/airflow
+
+COPY --chown=airflow:root src/ /opt/retail/src/
+COPY --chown=airflow:root main.py /opt/retail/main.py
+COPY --chown=airflow:root sql/ /opt/retail/sql/
+
+USER airflow

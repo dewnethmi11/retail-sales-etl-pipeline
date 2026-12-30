@@ -197,3 +197,79 @@ python main.py
 - Monetary totals represent transaction line amounts rather than verified business revenue.
 - Rerun and rollback tests verify aggregate consistency, not complete row-level equivalence.
 
+## Business Analytics
+
+The PostgreSQL data warehouse supports ten analytical SQL queries designed to answer business and data quality questions.
+
+| Query | Business Objective |
+|---|---|
+| 01 | Overall sales KPIs |
+| 02 | Monthly sales performance |
+| 03 | Top 10 countries by gross sales |
+| 04 | Top 10 products by gross sales |
+| 05 | Top 10 customers by gross spending |
+| 06 | Average order value |
+| 07 | Cancellation line analysis |
+| 08 | Month-over-month sales growth |
+| 09 | Repeat customer analysis |
+| 10 | Customer data completeness analysis |
+
+The queries demonstrate dimensional joins, aggregations, common table expressions (CTEs), window functions, conditional aggregation and analytical metric calculations.
+
+Execute all analytical queries:
+
+```bash
+psql -U postgres -h localhost -p 5432 -d retail_analytics -v ON_ERROR_STOP=1 -P pager=off -f sql/analysis_queries.sql
+```
+
+### Metric Definitions and Limitations
+
+- Gross sales include transaction lines classified as sales.
+- Cancellation percentages are calculated at transaction-line level rather than order level.
+- Unknown customers are excluded from individual customer analysis.
+- December 2011 contains incomplete monthly data.
+- Repeat purchasing is measured within the available dataset period.
+
+## Automated Testing
+
+The project includes 45 automated unit tests implemented using pytest.
+
+| Test Category | Number of Tests |
+|---|---:|
+| Data transformation | 14 |
+| Raw data validation | 9 |
+| Transformed data validation | 8 |
+| Row count reconciliation | 2 |
+| Dimension preparation | 12 |
+| **Total** | **45** |
+
+### Test Structure
+
+```text
+tests/
+├── conftest.py
+├── test_transform.py
+├── test_validate.py
+└── test_load.py
+```
+
+The test suite uses reusable fixtures and controlled sample datasets to verify transformation rules, invalid input handling, data quality checks and dimensional modeling decisions.
+
+### Running Tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+Latest verified result:
+
+```text
+45 passed in 1.61s
+```
+
+All automated unit tests passed without warnings or failures.
+
+The unit tests do not require the original retail dataset or an active PostgreSQL connection.
+
+Database loading, referential integrity, rerun safety and transactional rollback were verified separately through manual integration testing.
+
