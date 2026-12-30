@@ -232,6 +232,7 @@ data/processed/*
 .env
 .env.*
 !.env.example
+!.env.docker.example
 
 # Raw source datasets
 data/raw/*
